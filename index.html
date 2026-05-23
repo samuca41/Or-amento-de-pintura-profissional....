@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Pintura Profissional</title>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --primary-light: #eff6ff;
+            --secondary: #0f172a;
+            --accent: #059669;
+            --accent-light: #ecfdf5;
+            --whatsapp: #25d366;
+            --gray-100: #f1f5f9;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --surface: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: var(--secondary);
+            padding: 12px;
+            padding-bottom: 40px;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        header p {
+            font-size: 14px;
+            color: var(--gray-600);
+            margin-top: 4px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--secondary);
+            margin-top: 15px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gray-600);
+            margin-bottom: 6px;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px;
+            border: 1px solid var(--gray-300);
+            border-radius: 10px;
+            font-size: 15px;
+            background-color: #fff;
+            color: var(--secondary);
+            outline: none;
+        }
+
+        .file-upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 54px;
+            background: var(--gray-100);
+            border: 2px dashed var(--gray-300);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--gray-600);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .viewport-wrapper {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            background: #ebeef2;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .placeholder-text {
+            font-size: 14px;
+            color: #94a3b8;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .user-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .paint-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            mix-blend-mode: color-burn;
+            opacity: 0.75;
+            pointer-events: none;
+        }
+
+        .invoice-box {
+            display: none;
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid var(--accent);
+        }
+
+        .invoice-header {
+            text-align: center;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--gray-300);
+            margin-bottom: 16px;
+        }
+
+        .invoice-header h4 {
+            color: var(--accent);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .invoice-client-info {
+            font-size: 13px;
+            color: var(--gray-600);
+            margin-bottom: 12px;
+            background: var(--gray-100);
+            padding: 8px 12px;
+            border-radius: 6px;
+            line-height: 1.4;
+        }
+
+        .invoice-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: var(--gray-600);
+        }
+
+        .invoice-row.highlight {
+            font-weight: 700;
+            color: var(--secondary);
+            padding-top: 6px;
+        }
+
+        .total-card {
+            background: var(--accent-light);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            margin-top: 16px;
+            border: 1px solid #a7f3d0;
+        }
+
+        .total-card span {
+            font-size: 13px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #065f46;
+        }
+
+        .total-card h2 {
+            font-size: 26px;
+            color: var(--accent);
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .action-button {
+            width: 100%;
+            height: 50px;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-pdf { background: var(--primary); }
+        .btn-wa { background: var(--whatsapp); }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>Simulador Pintura Pro</h1>
+        <p>Orçamento transparente de materiais e pintor</p>
+    </header>
+
+    <div class="section-title">👤 Dados do Cliente e Local</div>
+    <main class="card">
+        <div class="form-group">
+            <label for="clientName">Nome do Cliente:</label>
+            <input type="text" id="clientName" placeholder="Ex: João Silva">
+        </div>
+        <div class="form-group">
+            <label for="clientAddress">Endereço da Obra / Cidade:</label>
+            <input type="text" id="clientAddress" placeholder="Ex: Av. Principal, 123">
+        </div>
+    </main>
+
+    <div class="section-title">🛠️ 1. Configurar Serviço</div>
+    <main class="card">
+        <div class="form-group">
+            <label>Foto da Parede ou Cômodo:</label>
+            <label for="imageFile" class="file-upload-btn" id="uploadLabel">
+                📸 Selecionar Foto do Celular
+            </label>
+            <input type="file" id="imageFile" accept="image/*">
+        </div>
+
+        <div class="form-group">
+            <label for="roomType">Tipo de Ambiente:</label>
+            <select id="roomType">
+                <option value="quarto_sala">Quarto ou Sala (Mão de Obra: R$ 25/m²)</option>
+                <option value="banheiro_cozinha">Banheiro ou Cozinha (Mão de Obra: R$ 35/m²)</option>
+                <option value="externo">Fachada ou Muro (Mão de Obra: R$ 45/m²)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="colorSelect">Escolha a Nova Cor:</label>
+            <select id="colorSelect">
+                <option value="transparent">Sem cor aplicada (Original)</option>
+                <option value="#ffb3b3">Vermelho Soft</option>
+                <option value="#b3d1ff">Azul Colonial</option>
+                <option value="#b3f0d4">Verde Hortelã</option>
+                <option value="#ffe699">Amarelo Baunilha</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="wallArea">Tamanho Total das Paredes (m²):</label>
+            <input type="number" id="wallArea" placeholder="Ex: 25" min="1">
+        </div>
+    </main>
+
+    <div class="section-title">👁️ 2. Resultado Visual</div>
+    <div class="card" style="padding: 12px;">
+        <div class="viewport-wrapper">
+            <div class="placeholder-text" id="placeholderText">Sua foto aparecerá aqui com a nova cor aplicada.</div>
+            <img id="displayImg" class="user-image" style="display: none;" alt="Preview">
+            <div id="paintLayer" class="paint-layer"></div>
+        </div>
+    </div>
+
+    <div class="section-title">📋 3. Orçamento Detalhado</div>
+    <section class="invoice-box" id="invoiceBox">
+        <div class="invoice-header">
+            <h4>Demonstrativo de Custos</h4>
+        </div>
+
+        <div class="invoice-client-info" id="invoiceClientDisplay"></div>
+
+        <div class="invoice-row">
+            <span>Prazo Estimado:</span>
+            <span id="resDias" style="font-weight: bold;">0 dias</span>
+        </div>
+
+        <div class="invoice-row">
+            <span id="resLataTexto">Tinta Galão 3.6L:</span>
+            <span id="resLataPreco" style="font-weight: bold;">R$ 0,00</span>
+        </div>
+
+        <div class="invoice-row">
+            <span>Kit Preparação (Lixas, Fitas):</span>
+            <span>R$ 50,00</span>
+        </div>
+
+        <div class="invoice-row highlight">
+            <span id="resMaoObraTexto">Mão de Obra do Pintor:</span>
+            <span id="resMaoObraPreco">R$ 0,00</span>
+        </div>
+
+        <div class="total-card">
+            <span>Valor Total Estimado</span>
+            <h2 id="resTotal">R$ 0,00</h2>
+        </div>
+
+        <button class="action-button btn-pdf" onclick="window.print()">📥 Salvar Orçamento (PDF)</button>
+💬 Enviar Orçamento via WhatsApp
+
+
+const SEU_NUMERO_WHATSAPP = "5511999999999";
+const imageFile = document.getElementById('imageFile');
+const uploadLabel = document.getElementById('uploadLabel');
+const displayImg = document.getElementById('displayImg');
+const placeholderText = document.getElementById('placeholderText');
+const colorSelect = document.getElementById('colorSelect');
+const paintLayer = document.getElementById('paintLayer');
+const roomType = document.getElementById('roomType');
+const wallArea = document.getElementById('wallArea');
+const invoiceBox = document.getElementById('invoiceBox');
+const clientName = document.getElementById('clientName');
+const clientAddress = document.getElementById('clientAddress');
+const invoiceClientDisplay = document.getElementById('invoiceClientDisplay');
+const resDias = document.getElementById('resDias');
+const resLataTexto = document.getElementById('resLataTexto');
+const resLataPreco = document.getElementById('resLataPreco');
+const resMaoObraTexto = document.getElementById('resMaoObraTexto');
+const resMaoObraPreco = document.getElementById('resMaoObraPreco');
+const resTotal = document.getElementById('resTotal');
+let globalResumoText = "";
+const especificacoesPreco = {
+quarto_sala: { nome: "Quarto/Sala", precoLata: 120.00, rendimento: 20, valorMaoObraM2: 25.00, m2PorDia: 20 },
+banheiro_cozinha: { nome: "Banheiro/Cozinha", precoLata: 175.00, rendimento: 18, valorMaoObraM2: 35.00, m2PorDia: 12 },
+externo: { nome: "Fachada/Muro", precoLata: 210.00, rendimento: 16, valorMaoObraM2: 45.00, m2PorDia: 15 }
+};
+const custoFixoFerramentas = 50.00;
+imageFile.addEventListener('change', function(e) {
+if (e.target.files && e.target.files[0]) {
+const reader = new FileReader();
+reader.onload = function(event) {
+displayImg.src = event.target.result;
+displayImg.style.display = 'block';
+placeholderText.style.display = 'none';
+uploadLabel.textContent = "✅ Foto Carregada";
+calcularOrcamento();
+}
+reader.readAsDataURL(e.target.files[0]);
+}
+});
+colorSelect.addEventListener('change', function() {
+paintLayer.style.backgroundColor = this.value;
+});
+wallArea.addEventListener('input', calcularOrcamento);
+roomType.addEventListener('change', calcularOrcamento);
+clientName.addEventListener('input', calcularOrcamento);
+clientAddress.addEventListener('input', calcularOrcamento);
+function calcularOrcamento() {
+const area = parseFloat(wallArea.value);
+const ambiente = roomType.value;
+if (!area || area <= 0) {
+invoiceBox.style.display = 'none';
+return;
+}
+const dados = especificacoesPreco[ambiente];
+const totalLatas = Math.ceil(area / dados.rendimento);
+const diasTrabalho = Math.ceil(area / dados.m2PorDia);
+const custoTintaTotal = totalLatas * dados.precoLata;
+const custoMaoObraTotal = area * dados.valorMaoObraM2;
+const precoFinalGeral = custoTintaTotal + custoFixoFerramentas + custoMaoObraTotal;
+const nome = clientName.value || "Não informado";
+const endereco = clientAddress.value || "Não informado";
+invoiceClientDisplay.innerHTML = <strong>Cliente:</strong> ${nome}<br><strong>Local:</strong> ${endereco};
+resDias.textContent = ${diasTrabalho} dia(s);
+resLataTexto.textContent = Tinta (${totalLatas} un. x R$ ${dados.precoLata.toFixed(2)}):;
+resLataPreco.textContent = R$ ${custoTintaTotal.toFixed(2)};
+resMaoObraTexto.textContent = Pintor (${area}m² x R$ ${dados.valorMaoObraM2.toFixed(2)}):;
+resMaoObraPreco.textContent = R$ ${custoMaoObraTotal.toFixed(2)};
+resTotal.textContent = R$ ${precoFinalGeral.toFixed(2)};
+invoiceBox.style.display = 'block';
+globalResumoText = *NOVO ORÇAMENTO DE PINTURA*%0A%0A +
+👤 *Cliente:* ${nome}%0A +
+📍 *Local:* ${endereco}%0A%0A +
+📐 *Área:* ${area}m² (${dados.nome})%0A +
+⏱️ *Prazo:* ${diasTrabalho} dia(s)%0A%0A +
+📦 *Tinta:* R$ ${custoTintaTotal.toFixed(2)} (${totalLatas} un.)%0A +
+🛠️ *Ferramentas:* R$ ${custoFixoFerramentas.toFixed(2)}%0A +
+🧑‍🎨 *Mão de Obra:* R$ ${custoMaoObraTotal.toFixed(2)}%0A +
+💰 *VALOR TOTAL: R$ ${precoFinalGeral.toFixed(2)}*;
+}
+function enviarWhatsApp() {
+const url = https://whatsapp.com{SEU_NUMERO_WHATSAPP}&text=${globalResumoText};
+window.open(url, '_blank');
+}
